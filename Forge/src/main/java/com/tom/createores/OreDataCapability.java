@@ -20,6 +20,7 @@ import net.minecraftforge.common.util.INBTSerializable;
 import net.minecraftforge.common.util.LazyOptional;
 
 import com.tom.createores.block.entity.IDrill;
+import com.tom.createores.recipe.ExcavatingRecipe;
 import com.tom.createores.recipe.VeinRecipe;
 import com.tom.createores.util.ThreeState;
 
@@ -100,6 +101,18 @@ public class OreDataCapability implements ICapabilityProvider, INBTSerializable<
 			return recipe != null ? mngr.byKey(recipe).filter(r -> r instanceof VeinRecipe).map(r -> (VeinRecipe) r).orElse(null) : null;
 		}
 
+		/**
+		 * Up to 1.2.x chunks stored the id of the drilling or extracting recipe, now they store the id of the vein.
+		 * The machine recipes kept their ids and point to their vein, so old chunks can be converted using them.
+		 */
+		private boolean migrate(RecipeManager mngr) {
+			if(recipe != null && mngr.byKey(recipe).orElse(null) instanceof ExcavatingRecipe r) {
+				recipe = r.veinId;
+				return true;
+			}
+			return false;
+		}
+
 		public boolean isLoaded() {
 			return loaded;
 		}
@@ -164,7 +177,9 @@ public class OreDataCapability implements ICapabilityProvider, INBTSerializable<
 				data.randomMul = rng.nextFloat();
 			}
 			data.loaded = true;
+			chunk.setUnsaved(true);
 		}
+		if(data != null && data.migrate(chunk.getLevel().getRecipeManager()))chunk.setUnsaved(true);
 		return data;
 	}
 }

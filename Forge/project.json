@@ -1,12 +1,12 @@
 {
   "type": "forge",
-  "name": "createoreexcavation-1.20",
-  "mcVer": "1.20",
-  "verId": "1.20.1",
-  "display": "[Forge] Create Ore Excavation 1.20",
+  "name": "createoreexcavation-1.19",
+  "mcVer": "1.19",
+  "verId": "1.19.2",
+  "display": "[Forge] Create Ore Excavation 1.19",
   "onGit": true,
   "subver": [
-	"1.20.1"
+	"1.19.2"
   ],
   "j17": true,
   "depProjects": [

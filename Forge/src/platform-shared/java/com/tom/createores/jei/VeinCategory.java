@@ -3,11 +3,11 @@ package com.tom.createores.jei;
 import java.util.ArrayList;
 import java.util.List;
 
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.compat.jei.DoubleItemIcon;
 import com.simibubi.create.compat.jei.EmptyBackground;
 
@@ -53,7 +53,7 @@ public class VeinCategory implements IRecipeCategory<VeinRecipe> {
 	}
 
 	@Override
-	public void draw(VeinRecipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics stack, double mouseX,
+	public void draw(VeinRecipe recipe, IRecipeSlotsView recipeSlotsView, PoseStack stack, double mouseX,
 			double mouseY) {
 		biomeWIcon.draw(stack, 100, 5);
 		biomeBIcon.draw(stack, 100, 25);

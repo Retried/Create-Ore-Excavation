@@ -6,7 +6,6 @@ import java.util.List;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -14,6 +13,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.crafting.RecipeManager;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.simibubi.create.foundation.gui.element.GuiGameElement;
 
 import com.tom.createores.CreateOreExcavation;
@@ -38,22 +38,22 @@ public class VeinIngredient implements IIngredientHelper<VeinRecipe>, IIngredien
 	}
 
 	@Override
-	public void render(GuiGraphics guiGraphics, VeinRecipe ingredient) {
+	public void render(PoseStack guiGraphics, VeinRecipe ingredient) {
 		RenderSystem.enableDepthTest();
-		guiGraphics.pose().pushPose();
+		guiGraphics.pushPose();
 
 		GuiGameElement.of(ingredient.icon)
 		.render(guiGraphics);
 
-		guiGraphics.pose().pushPose();
+		guiGraphics.pushPose();
 		float s = 0.5f;
-		guiGraphics.pose().translate(8, 8, 100);
-		guiGraphics.pose().scale(s, s, s);
+		guiGraphics.translate(8, 8, 100);
+		guiGraphics.scale(s, s, s);
 		GuiGameElement.of(drill)
 		.render(guiGraphics);
-		guiGraphics.pose().popPose();
+		guiGraphics.popPose();
 
-		guiGraphics.pose().popPose();
+		guiGraphics.popPose();
 	}
 
 	@Override

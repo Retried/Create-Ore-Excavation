@@ -2,9 +2,7 @@ package com.tom.createores;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 
 import com.simibubi.create.content.kinetics.BlockStressDefaults;
 import com.simibubi.create.foundation.data.CreateRegistrate;
@@ -17,7 +15,6 @@ import com.tterrag.registrate.util.entry.BlockEntityEntry;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import com.tterrag.registrate.util.entry.ItemEntry;
 import com.tterrag.registrate.util.entry.MenuEntry;
-import com.tterrag.registrate.util.entry.RegistryEntry;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
 
 import com.tom.createores.block.DrillBlock;
@@ -44,11 +41,8 @@ import com.tom.createores.menu.OreVeinAtlasMenu;
 import com.tom.createores.menu.OreVeinAtlasScreen;
 
 public class Registration {
-	private static final CreateRegistrate REGISTRATE = CreateOreExcavation.registrate();
-
-	public static final RegistryEntry<CreativeModeTab> TAB = REGISTRATE.defaultCreativeTab("create_ore_excavation",
-			c -> c.icon(() -> new ItemStack(Registration.DIAMOND_DRILL_ITEM.get()))
-			).register();
+	private static final CreateRegistrate REGISTRATE = CreateOreExcavation.registrate()
+			.creativeModeTab(() -> CreateOreExcavation.MOD_TAB);
 
 	public static final BlockEntry<DrillBlock> DRILL_BLOCK = REGISTRATE.block("drilling_machine", DrillBlock::new)
 			.initialProperties(SharedProperties::copperMetal)
@@ -225,6 +219,7 @@ public class Registration {
 			.register();
 
 	public static void register() {
+		add("itemGroup.createoreexcavation.tab", "Create Ore Excavation");
 		add("config.coe.finiteAmountBase", "Finite vein amount base");
 		add("config.coe.defaultInfinite", "Veins infinite by default");
 		add("config.coe.maxExtractorsPerVein", "Max number of extractor per ore vein, Set to 0 for infinite");
@@ -310,11 +305,11 @@ public class Registration {
 	}
 
 	private static Item.Properties tool(Item.Properties p) {
-		return p.stacksTo(1);
+		return p.tab(CreateOreExcavation.MOD_TAB).stacksTo(1);
 	}
 
 	private static Item.Properties item(Item.Properties p) {
-		return p;
+		return p.tab(CreateOreExcavation.MOD_TAB);
 	}
 
 	private static <T extends Item> NonNullBiConsumer<DataGenContext<Item, T>, RegistrateItemModelProvider> item2d(String texture) {

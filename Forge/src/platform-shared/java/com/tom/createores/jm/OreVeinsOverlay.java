@@ -14,7 +14,7 @@ import java.util.Set;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -69,7 +69,7 @@ public enum OreVeinsOverlay {
 				Map<String, Object> root = (Map<String, Object>) gson.fromJson(rd, Object.class);
 				((List<Map<String, Object>>) root.getOrDefault("veins", Collections.emptyList())).forEach(dimMap -> {
 					ResourceLocation dimKey = new ResourceLocation((String) dimMap.get("dim"));
-					ResourceKey<Level> lvl = ResourceKey.create(Registries.DIMENSION, dimKey);
+					ResourceKey<Level> lvl = ResourceKey.create(Registry.DIMENSION_REGISTRY, dimKey);
 					((List<Map<String, Object>>) dimMap.getOrDefault("veins", Collections.emptyList())).forEach(vein -> {
 						int x = ((Number) vein.get("x")).intValue();
 						int z = ((Number) vein.get("z")).intValue();
@@ -238,7 +238,7 @@ public enum OreVeinsOverlay {
 					var vid = ResourceLocation.tryParse(v.getString(OreVeinAtlasItem.VEIN_ID));
 					var dim = ResourceLocation.tryParse(v.getString(OreVeinAtlasItem.DIMENSION));
 					if (!dim.equals(mc.level.dimension().location()))continue;
-					var pos = new DimChunkPos(ResourceKey.create(Registries.DIMENSION, dim), x, z);
+					var pos = new DimChunkPos(ResourceKey.create(Registry.DIMENSION_REGISTRY, dim), x, z);
 					if (Minecraft.getInstance().level.getRecipeManager().byKey(vid).orElse(null) instanceof VeinRecipe vr) {
 						found.add(pos);
 						OreVeinInfo info = new OreVeinInfo(pos, vr, false);

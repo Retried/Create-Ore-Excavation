@@ -8,16 +8,17 @@ import javax.annotation.Nullable;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.advancements.critereon.ItemPredicate;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.data.PackOutput;
+import net.minecraft.core.Registry;
+import net.minecraft.data.DataGenerator;
 import net.minecraft.data.recipes.FinishedRecipe;
-import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
+import net.minecraft.data.recipes.UpgradeRecipeBuilder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -55,13 +56,13 @@ import com.tom.createores.util.ThreeState;
 public class COERecipes extends RecipeProvider {
 	private static Random seedRandom;
 
-	public COERecipes(PackOutput p_248933_) {
-		super(p_248933_);
+	public COERecipes(DataGenerator generatorIn) {
+		super(generatorIn);
 	}
 
 	@Override
-	protected void buildRecipes(Consumer<FinishedRecipe> consumer) {
-		ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Registration.NORMAL_DRILL_ITEM.get())
+	protected void buildCraftingRecipes(Consumer<FinishedRecipe> consumer) {
+		ShapedRecipeBuilder.shaped(Registration.NORMAL_DRILL_ITEM.get())
 		.pattern("bi ")
 		.pattern("ibi")
 		.pattern(" ii")
@@ -71,7 +72,7 @@ public class COERecipes extends RecipeProvider {
 		.unlockedBy("iron", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(Tags.Items.INGOTS_IRON).build()))
 		.save(consumer);
 
-		ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Registration.DIAMOND_DRILL_ITEM.get())
+		ShapedRecipeBuilder.shaped(Registration.DIAMOND_DRILL_ITEM.get())
 		.pattern("bi ")
 		.pattern("idi")
 		.pattern(" ii")
@@ -82,9 +83,9 @@ public class COERecipes extends RecipeProvider {
 		.unlockedBy("diamond", InventoryChangeTrigger.TriggerInstance.hasItems(ItemPredicate.Builder.item().of(Tags.Items.GEMS_DIAMOND).build()))
 		.save(consumer);
 
-		netheriteSmithing(consumer, Registration.DIAMOND_DRILL_ITEM.get(), RecipeCategory.MISC, Registration.NETHERITE_DRILL_ITEM.get());
+		netheriteSmithingM(consumer, Registration.DIAMOND_DRILL_ITEM.get(), Registration.NETHERITE_DRILL_ITEM.get());
 
-		ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Registration.VEIN_FINDER_ITEM.get())
+		ShapedRecipeBuilder.shaped(Registration.VEIN_FINDER_ITEM.get())
 		.pattern("ea ")
 		.pattern("rs ")
 		.pattern("  s")
@@ -102,8 +103,8 @@ public class COERecipes extends RecipeProvider {
 		.patternLine("CmDmF")
 		.patternLine("bsssb")
 		.patternLine("BbbbB")
-		.key('B', TagKey.create(Registries.ITEM, new ResourceLocation("forge:storage_blocks/brass")))
-		.key('b', TagKey.create(Registries.ITEM, new ResourceLocation("forge:plates/brass")))
+		.key('B', TagKey.create(Registry.ITEM_REGISTRY, new ResourceLocation("forge:storage_blocks/brass")))
+		.key('b', TagKey.create(Registry.ITEM_REGISTRY, new ResourceLocation("forge:plates/brass")))
 		.key('e', AllItems.ELECTRON_TUBE.get())
 		.key('S', AllBlocks.SPOUT.get())
 		.key('C', AllBlocks.BRASS_CASING.get())
@@ -120,8 +121,8 @@ public class COERecipes extends RecipeProvider {
 		.patternLine("CmDmb")
 		.patternLine("bsssb")
 		.patternLine("BbbbB")
-		.key('B', TagKey.create(Registries.ITEM, new ResourceLocation("forge:storage_blocks/brass")))
-		.key('b', TagKey.create(Registries.ITEM, new ResourceLocation("forge:plates/brass")))
+		.key('B', TagKey.create(Registry.ITEM_REGISTRY, new ResourceLocation("forge:storage_blocks/brass")))
+		.key('b', TagKey.create(Registry.ITEM_REGISTRY, new ResourceLocation("forge:plates/brass")))
 		.key('e', AllItems.ELECTRON_TUBE.get())
 		.key('H', AllBlocks.HOSE_PULLEY.get())
 		.key('C', AllBlocks.BRASS_CASING.get())
@@ -157,7 +158,7 @@ public class COERecipes extends RecipeProvider {
 		processing("diamond_cutting", AllRecipeTypes.CUTTING, consumer, b -> b.withItemIngredients(Ingredient.of(Registration.RAW_DIAMOND.get())).output(Items.DIAMOND).duration(250));
 		processing("emerald_cutting", AllRecipeTypes.CUTTING, consumer, b -> b.withItemIngredients(Ingredient.of(Registration.RAW_EMERALD.get())).output(Items.EMERALD).duration(250));
 
-		ShapedRecipeBuilder.shaped(RecipeCategory.MISC, Registration.VEIN_ATLAS_ITEM.get())
+		ShapedRecipeBuilder.shaped(Registration.VEIN_ATLAS_ITEM.get())
 		.pattern("ca")
 		.pattern("mb")
 		.define('c', Tags.Items.CHESTS)
@@ -172,13 +173,17 @@ public class COERecipes extends RecipeProvider {
 		.patternLine("beb")
 		.patternLine("mCb")
 		.patternLine("sDs")
-		.key('b', TagKey.create(Registries.ITEM, new ResourceLocation("forge:plates/brass")))
+		.key('b', TagKey.create(Registry.ITEM_REGISTRY, new ResourceLocation("forge:plates/brass")))
 		.key('e', AllItems.ELECTRON_TUBE.get())
 		.key('C', AllBlocks.BRASS_CASING.get())
 		.key('m', AllItems.PRECISION_MECHANISM.get())
 		.key('D', AllBlocks.MECHANICAL_DRILL.get())
 		.key('s', AllItems.STURDY_SHEET.get())
 		.build(consumer);
+	}
+
+	protected static void netheriteSmithingM(Consumer<FinishedRecipe> pFinishedRecipeConsumer, Item pIngredientItem, Item pResultItem) {
+		UpgradeRecipeBuilder.smithing(Ingredient.of(pIngredientItem), Ingredient.of(Items.NETHERITE_INGOT), pResultItem).unlocks("has_netherite_ingot", has(Items.NETHERITE_INGOT)).save(pFinishedRecipeConsumer, i(getItemName(pResultItem) + "_smithing"));
 	}
 
 	@SuppressWarnings("unchecked")

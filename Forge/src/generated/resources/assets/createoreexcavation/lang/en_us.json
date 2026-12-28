@@ -81,7 +81,7 @@
   "item.createoreexcavation.raw_redstone": "Raw Redstone",
   "item.createoreexcavation.vein_atlas": "Ore Vein Atlas",
   "item.createoreexcavation.vein_finder": "Ore Vein Finder",
-  "itemGroup.createoreexcavation.create_ore_excavation": "Create Ore Excavation",
+  "itemGroup.createoreexcavation.tab": "Create Ore Excavation",
   "jei.coe.recipe.drilling": "Drilling Machine",
   "jei.coe.recipe.extracting": "Fluid Extractor",
   "jei.coe.recipe.veins": "Ore Veins",

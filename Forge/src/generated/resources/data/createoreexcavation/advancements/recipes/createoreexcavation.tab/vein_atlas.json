@@ -3,15 +3,17 @@
   "criteria": {
     "has_the_recipe": {
       "conditions": {
-        "recipe": "createoreexcavation:drill"
+        "recipe": "createoreexcavation:vein_atlas"
       },
       "trigger": "minecraft:recipe_unlocked"
     },
-    "iron": {
+    "map": {
       "conditions": {
         "items": [
           {
-            "tag": "forge:ingots/iron"
+            "items": [
+              "minecraft:map"
+            ]
           }
         ]
       },
@@ -20,14 +22,13 @@
   },
   "requirements": [
     [
-      "iron",
+      "map",
       "has_the_recipe"
     ]
   ],
   "rewards": {
     "recipes": [
-      "createoreexcavation:drill"
+      "createoreexcavation:vein_atlas"
     ]
-  },
-  "sends_telemetry_event": false
+  }
 }

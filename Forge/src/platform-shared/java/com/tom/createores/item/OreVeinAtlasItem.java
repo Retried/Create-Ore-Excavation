@@ -82,6 +82,7 @@ public class OreVeinAtlasItem extends Item implements PlatformMenuProvider {
 			t.putInt(POS_Z, pos.z);
 			t.putString(DIMENSION, dimId);
 			t.putString(VEIN_ID, id);
+			t.putFloat(SIZE, randomMul);
 			veins.add(t);
 		}
 	}
@@ -114,6 +115,7 @@ public class OreVeinAtlasItem extends Item implements PlatformMenuProvider {
 			ListTag ex = tag.getList(EXCLUDE, Tag.TAG_STRING);
 			tag.put(EXCLUDE, ex);
 			ex.add(StringTag.valueOf(id.toString()));
+			tag.remove(TARGET);
 		}
 		break;
 

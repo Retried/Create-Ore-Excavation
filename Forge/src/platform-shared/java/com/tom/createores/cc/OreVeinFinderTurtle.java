@@ -21,7 +21,7 @@ import dan200.computercraft.api.lua.MethodResult;
 import dan200.computercraft.api.peripheral.IPeripheral;
 import dan200.computercraft.api.turtle.AbstractTurtleUpgrade;
 import dan200.computercraft.api.turtle.ITurtleAccess;
-import dan200.computercraft.api.turtle.TurtleCommand;
+import dan200.computercraft.api.turtle.ITurtleCommand;
 import dan200.computercraft.api.turtle.TurtleCommandResult;
 import dan200.computercraft.api.turtle.TurtleSide;
 import dan200.computercraft.api.turtle.TurtleUpgradeType;
@@ -67,7 +67,7 @@ public class OreVeinFinderTurtle extends AbstractTurtleUpgrade {
 
 		@LuaFunction
 		public final MethodResult getCooldown() throws LuaException {
-			return turtle.executeCommand(new TurtleCommand() {
+			return turtle.executeCommand(new ITurtleCommand() {
 
 				@Override
 				public TurtleCommandResult execute(ITurtleAccess turtle) {
@@ -80,7 +80,7 @@ public class OreVeinFinderTurtle extends AbstractTurtleUpgrade {
 		}
 	}
 
-	private static class VeinFinderCommand implements TurtleCommand {
+	private static class VeinFinderCommand implements ITurtleCommand {
 		private AtomicLong time;
 
 		public VeinFinderCommand(AtomicLong time) {

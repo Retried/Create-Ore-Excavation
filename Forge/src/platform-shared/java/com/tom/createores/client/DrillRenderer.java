@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
+import com.mojang.math.Vector3f;
 import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
 import com.simibubi.create.foundation.ponder.PonderWorld;
 import com.simibubi.create.foundation.utility.RegisteredObjects;
@@ -83,13 +83,13 @@ public class DrillRenderer<T extends BlockEntity & IDrill> extends SafeBlockEnti
 		pPoseStack.pushPose();
 		float f = pBlockEntity.getFacing().toYRot();
 		pPoseStack.translate(0.5D, 0.5D, 0.5D);
-		pPoseStack.mulPose(Axis.YP.rotationDegrees(-f));
+		pPoseStack.mulPose(Vector3f.YP.rotationDegrees(-f));
 		pPoseStack.translate(0, pBlockEntity.getYOffset(), 0);
 		pPoseStack.scale(1, -1, -1);
 
 		pPoseStack.pushPose();
 		pPoseStack.translate(0, pBlockEntity.getDrillOffset(), 0);
-		pPoseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(pPartialTick, pBlockEntity.getPrevRotation(), pBlockEntity.getRotation())));
+		pPoseStack.mulPose(Vector3f.YP.rotationDegrees(Mth.lerp(pPartialTick, pBlockEntity.getPrevRotation(), pBlockEntity.getRotation())));
 
 		if (pBlockEntity.shouldRenderShaft())
 			shaft.render(pPoseStack, pBufferSource.getBuffer(RenderType.entityCutoutNoCull(SHAFT)), pPackedLight, pPackedOverlay);

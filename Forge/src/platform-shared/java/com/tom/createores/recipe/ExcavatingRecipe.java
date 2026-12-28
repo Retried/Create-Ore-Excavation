@@ -1,6 +1,5 @@
 package com.tom.createores.recipe;
 
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
@@ -40,8 +39,8 @@ public abstract class ExcavatingRecipe implements Recipe<SmartInventory> {
 	}
 
 	@Override
-	public ItemStack assemble(SmartInventory p_44001_, RegistryAccess p_267165_) {
-		return getResultItem(p_267165_);
+	public ItemStack assemble(SmartInventory pContainer) {
+		return getResultItem();
 	}
 
 	@Override
@@ -50,7 +49,7 @@ public abstract class ExcavatingRecipe implements Recipe<SmartInventory> {
 	}
 
 	@Override
-	public ItemStack getResultItem(RegistryAccess p_267052_) {
+	public ItemStack getResultItem() {
 		return ItemStack.EMPTY;
 	}
 

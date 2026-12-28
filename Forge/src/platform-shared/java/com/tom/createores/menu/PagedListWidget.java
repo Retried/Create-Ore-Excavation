@@ -5,12 +5,13 @@ import java.util.List;
 import java.util.function.Supplier;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.PageButton;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+
+import com.mojang.blaze3d.vertex.PoseStack;
 
 public abstract class PagedListWidget<D, T> extends AbstractWidget {
 	private PageButton forwardButton;
@@ -48,15 +49,15 @@ public abstract class PagedListWidget<D, T> extends AbstractWidget {
 	}
 
 	@Override
-	protected void updateWidgetNarration(NarrationElementOutput pNarrationElementOutput) {
+	public void updateNarration(NarrationElementOutput pNarrationElementOutput) {
 	}
 
 	@Override
-	protected void renderWidget(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+	public void renderButton(PoseStack pPoseStack, int pMouseX, int pMouseY, float pPartialTick) {
 		if (visible) {
 			Minecraft minecraft = Minecraft.getInstance();
 			Component c = Component.literal((page + 1) + " / " + (Math.max(Mth.ceil(list.get().size() / (float) getLines()), 1)));
-			pGuiGraphics.drawString(minecraft.font, c, getX() + getWidth() / 2 - minecraft.font.width(c) / 2, getY() + getHeight() - 8, 4210752, false);
+			minecraft.font.draw(pPoseStack, c, x + getWidth() / 2 - minecraft.font.width(c) / 2, y + getHeight() - 8, 4210752);
 		}
 	}
 

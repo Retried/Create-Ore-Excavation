@@ -2,7 +2,7 @@ package com.tom.createores.cc;
 
 import java.util.function.Consumer;
 
-import net.minecraft.data.PackOutput;
+import net.minecraft.data.DataGenerator;
 import net.minecraft.resources.ResourceLocation;
 
 import com.tom.createores.CreateOreExcavation;
@@ -13,8 +13,8 @@ import dan200.computercraft.api.turtle.TurtleUpgradeSerialiser;
 
 public class TurtleUpgradeData extends TurtleUpgradeDataProvider {
 
-	public TurtleUpgradeData(PackOutput output) {
-		super(output);
+	public TurtleUpgradeData(DataGenerator generator) {
+		super(generator);
 	}
 
 	@Override

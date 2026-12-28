@@ -1,9 +1,7 @@
 package com.tom.createores.recipe;
 
 import net.minecraft.core.Holder;
-import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.Registry;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -56,8 +54,8 @@ public class VeinRecipe implements Recipe<SmartInventory> {
 	}
 
 	@Override
-	public ItemStack assemble(SmartInventory p_44001_, RegistryAccess p_267165_) {
-		return getResultItem(p_267165_);
+	public ItemStack assemble(SmartInventory pContainer) {
+		return getResultItem();
 	}
 
 	@Override
@@ -66,7 +64,7 @@ public class VeinRecipe implements Recipe<SmartInventory> {
 	}
 
 	@Override
-	public ItemStack getResultItem(RegistryAccess p_267052_) {
+	public ItemStack getResultItem() {
 		return ItemStack.EMPTY;
 	}
 
@@ -103,7 +101,7 @@ public class VeinRecipe implements Recipe<SmartInventory> {
 	}
 
 	private static boolean isInTag(TagKey<Biome> tag, ServerLevel lvl, Holder<Biome> b) {
-		return lvl.getServer().registryAccess().registryOrThrow(Registries.BIOME).getTag(tag).map(t -> t.contains(b)).orElse(false);
+		return lvl.getServer().registryAccess().registryOrThrow(Registry.BIOME_REGISTRY).getTag(tag).map(t -> t.contains(b)).orElse(false);
 	}
 
 	public ThreeState isFinite() {
@@ -155,11 +153,11 @@ public class VeinRecipe implements Recipe<SmartInventory> {
 			r.priority = GsonHelper.getAsInt(json, "priority", 0);
 			if(json.has("biomeWhitelist")) {
 				ResourceLocation resourcelocation = new ResourceLocation(GsonHelper.getAsString(json, "biomeWhitelist"));
-				r.biomeWhitelist = TagKey.create(Registries.BIOME, resourcelocation);
+				r.biomeWhitelist = TagKey.create(Registry.BIOME_REGISTRY, resourcelocation);
 			}
 			if(json.has("biomeBlacklist")) {
 				ResourceLocation resourcelocation = new ResourceLocation(GsonHelper.getAsString(json, "biomeBlacklist"));
-				r.biomeBlacklist = TagKey.create(Registries.BIOME, resourcelocation);
+				r.biomeBlacklist = TagKey.create(Registry.BIOME_REGISTRY, resourcelocation);
 			}
 			r.finite = ThreeState.get(json, "Finite");
 			r.amountMultiplierMin = GsonHelper.getAsFloat(json, "amountMin", 1);
@@ -185,7 +183,7 @@ public class VeinRecipe implements Recipe<SmartInventory> {
 
 		private JsonObject serializeItem(ItemStack stack) {
 			JsonObject jsonobject = new JsonObject();
-			jsonobject.addProperty("item", BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+			jsonobject.addProperty("item", Registry.ITEM.getKey(stack.getItem()).toString());
 			return jsonobject;
 		}
 
@@ -207,7 +205,7 @@ public class VeinRecipe implements Recipe<SmartInventory> {
 		private static TagKey<Biome> create(FriendlyByteBuf buffer) {
 			ResourceLocation rl = buffer.readResourceLocation();
 			if(NULL.equals(rl))return null;
-			else return TagKey.create(Registries.BIOME, rl);
+			else return TagKey.create(Registry.BIOME_REGISTRY, rl);
 		}
 
 		@Override

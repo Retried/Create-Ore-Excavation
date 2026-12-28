@@ -1,6 +1,5 @@
 {
   "type": "minecraft:crafting_shaped",
-  "category": "misc",
   "group": "create",
   "key": {
     "a": {
@@ -22,6 +21,5 @@
   ],
   "result": {
     "item": "createoreexcavation:vein_atlas"
-  },
-  "show_notification": true
+  }
 }

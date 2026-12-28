@@ -5,15 +5,17 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiComponent;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Widget;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.PageButton;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.core.Registry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -25,6 +27,8 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.simibubi.create.foundation.gui.element.GuiGameElement;
 
 import com.tom.createores.CreateOreExcavation;
 import com.tom.createores.item.OreVeinAtlasItem;
@@ -66,8 +70,8 @@ public class OreVeinAtlasScreen extends AbstractContainerScreen<OreVeinAtlasMenu
 	}
 
 	@Override
-	protected void renderBg(GuiGraphics gr, float partial, int mx, int my) {
-		gr.blit(GUI_TEXTURES, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 512, 256);
+	protected void renderBg(PoseStack gr, float partial, int mx, int my) {
+		drawTexture(gr, GUI_TEXTURES, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 512, 256);
 	}
 
 	@Override
@@ -81,7 +85,7 @@ public class OreVeinAtlasScreen extends AbstractContainerScreen<OreVeinAtlasMenu
 		veinTypes = addRenderableWidget(new VeinTypesListWidget(i + 150, j + 24, 110, 140));
 		backButton = addRenderableWidget(new PageButton(i + 20 + 4, j + 24 + 140 - 12, false, p_98287_ -> this.pageBack(), true));
 		toggleHideButton = addRenderableWidget(new ToggleHideButton(i + 118, j + 9, b -> toggleHide()));
-		toggleHideButton.setTooltip(Tooltip.create(Component.translatable("tooltip.coe.atlas.show_hide")));
+		toggleHideButton.setTooltip(Component.translatable("tooltip.coe.atlas.show_hide"));
 		backButton.active = false;
 		discovered.list = () -> veinsListSorted;
 		veinTypes.list = () -> veinTypesListSorted;
@@ -108,17 +112,17 @@ public class OreVeinAtlasScreen extends AbstractContainerScreen<OreVeinAtlasMenu
 		discovered.setVisible(true);
 		selected = null;
 		toggleHideButton.hideMode = showHidden;
-		toggleHideButton.setTooltip(Tooltip.create(Component.translatable("tooltip.coe.atlas.show_hide")));
-		toggleHideButton.setX(leftPos + 118);
-		toggleHideButton.setY(topPos + 9);
+		toggleHideButton.setTooltip(Component.translatable("tooltip.coe.atlas.show_hide"));
+		toggleHideButton.x = leftPos + 118;
+		toggleHideButton.y = topPos + 9;
 	}
 
 	public void setSelected(Vein selected) {
 		this.selected = selected;
 		toggleHideButton.hideMode = selected.hidden;
-		toggleHideButton.setTooltip(Tooltip.create(Component.translatable("tooltip.coe.atlas.hide_vein")));
-		toggleHideButton.setX(leftPos + 18);
-		toggleHideButton.setY(topPos + 24);
+		toggleHideButton.setTooltip(Component.translatable("tooltip.coe.atlas.hide_vein"));
+		toggleHideButton.x = leftPos + 18;
+		toggleHideButton.y = topPos + 24;
 	}
 
 	private void updateVeinTypesList() {
@@ -158,7 +162,7 @@ public class OreVeinAtlasScreen extends AbstractContainerScreen<OreVeinAtlasMenu
 			int z = v.getInt(OreVeinAtlasItem.POS_Z);
 			var vid = ResourceLocation.tryParse(v.getString(OreVeinAtlasItem.VEIN_ID));
 			var dim = ResourceLocation.tryParse(v.getString(OreVeinAtlasItem.DIMENSION));
-			var pos = new DimChunkPos(ResourceKey.create(Registries.DIMENSION, dim), x, z);
+			var pos = new DimChunkPos(ResourceKey.create(Registry.DIMENSION_REGISTRY, dim), x, z);
 			float size = v.getFloat(OreVeinAtlasItem.SIZE);
 			boolean hide = v.getBoolean(OreVeinAtlasItem.HIDE);
 			if (Minecraft.getInstance().level.getRecipeManager().byKey(vid).orElse(null) instanceof VeinRecipe vr) {
@@ -173,20 +177,20 @@ public class OreVeinAtlasScreen extends AbstractContainerScreen<OreVeinAtlasMenu
 	}
 
 	@Override
-	public void render(GuiGraphics st, int mouseX, int mouseY, float partialTicks) {
+	public void render(PoseStack st, int mouseX, int mouseY, float partialTicks) {
 		this.renderBackground(st);
 		super.render(st, mouseX, mouseY, partialTicks);
 
 		if (selected != null) {
-			st.pose().pushPose();
-			st.pose().translate(this.leftPos + 60, this.topPos + 40, 0);
+			st.pushPose();
+			st.translate(this.leftPos + 60, this.topPos + 40, 0);
 			float f = 2f;
-			st.pose().scale(f, f, f);
-			st.renderItem(selected.recipe.icon, 0, 0);
-			st.pose().popPose();
+			st.scale(f, f, f);
+			GuiGameElement.of(selected.recipe.icon).render(st);
+			st.popPose();
 
 			var t = selected.recipe.veinName;
-			st.drawString(font, t, this.leftPos + 75 - font.width(t) / 2, this.topPos + 80, 4210752, false);
+			font.draw(st, t, this.leftPos + 75 - font.width(t) / 2, this.topPos + 80, 4210752);
 
 			long size = getVeinSize();
 			if (size == 0)
@@ -194,31 +198,84 @@ public class OreVeinAtlasScreen extends AbstractContainerScreen<OreVeinAtlasMenu
 			else
 				t = Component.literal("~" + NumberFormatter.formatNumber(size));
 			t = Component.translatable("info.coe.atlas.vein_size", t);
-			st.drawString(font, t, this.leftPos + 15, this.topPos + 100, 4210752, false);
+			font.draw(st, t, this.leftPos + 15, this.topPos + 100, 4210752);
 
 			t = Component.translatable("info.coe.atlas.location");
-			st.drawString(font, t, this.leftPos + 15, this.topPos + 110, 4210752, false);
+			font.draw(st, t, this.leftPos + 15, this.topPos + 110, 4210752);
 			t = Component.translatable("info.coe.atlas.location2", Math.round((selected.pos.x * 16 + 8) / 10f) * 10, Math.round((selected.pos.z * 16 + 8) / 10f) * 10);
-			st.drawString(font, t, this.leftPos + 25, this.topPos + 120, 4210752, false);
+			font.draw(st, t, this.leftPos + 25, this.topPos + 120, 4210752);
 			t = Component.translatable("info.coe.atlas.dimension", selected.pos.dimension.location().toString());
-			st.drawString(font, t, this.leftPos + 15, this.topPos + 130, 4210752, false);
+			font.draw(st, t, this.leftPos + 15, this.topPos + 130, 4210752);
+		}
+
+		for (Widget w : renderables) {
+			if (w instanceof TooltipButton b && b.visible && b.isMouseOver(mouseX, mouseY) && b.tooltip != null) {
+				renderTooltip(st, b.tooltip, mouseX, mouseY);
+				break;
+			}
+		}
+	}
+
+	private static void drawTexture(PoseStack st, ResourceLocation texture, int x, int y, int u, int v, int w, int h, int texW, int texH) {
+		drawTexture(st, texture, x, y, w, h, u, v, w, h, texW, texH);
+	}
+
+	private static void drawTexture(PoseStack st, ResourceLocation texture, int x, int y, int w, int h, int u, int v, int uw, int vh, int texW, int texH) {
+		RenderSystem.setShader(GameRenderer::getPositionTexShader);
+		RenderSystem.setShaderTexture(0, texture);
+		GuiComponent.blit(st, x, y, w, h, u, v, uw, vh, texW, texH);
+	}
+
+	/** Buttons are smaller than the 200x20 texture, so they are put together from its 4 corners */
+	private static void renderButtonBackground(PoseStack st, AbstractWidget btn, float alpha, int v) {
+		RenderSystem.setShader(GameRenderer::getPositionTexShader);
+		RenderSystem.setShaderTexture(0, BUTTON_LOCATION);
+		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, alpha);
+		RenderSystem.enableBlend();
+		RenderSystem.defaultBlendFunc();
+		RenderSystem.enableDepthTest();
+		int left = btn.getWidth() / 2, right = btn.getWidth() - left;
+		int top = btn.getHeight() / 2, bottom = btn.getHeight() - top;
+		GuiComponent.blit(st, btn.x, btn.y, 0, v, left, top, 256, 256);
+		GuiComponent.blit(st, btn.x + left, btn.y, 200 - right, v, right, top, 256, 256);
+		GuiComponent.blit(st, btn.x, btn.y + top, 0, v + 20 - bottom, left, bottom, 256, 256);
+		GuiComponent.blit(st, btn.x + left, btn.y + top, 200 - right, v + 20 - bottom, right, bottom, 256, 256);
+		RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
+	}
+
+	/** Centers the text, or scrolls it back and forth if it doesn't fit */
+	private static void renderScrollingString(PoseStack st, Font font, Component text, int minX, int minY, int maxX, int maxY, int color) {
+		int textWidth = font.width(text);
+		int y = (minY + maxY - 9) / 2 + 1;
+		int width = maxX - minX;
+		if (textWidth > width) {
+			int overflow = textWidth - width;
+			double time = Util.getMillis() / 1000.0D;
+			double period = Math.max(overflow * 0.5D, 3.0D);
+			double pos = Math.sin((Math.PI / 2D) * Math.cos((Math.PI * 2D) * time / period)) / 2.0D + 0.5D;
+			GuiComponent.enableScissor(minX, minY, maxX, maxY);
+			GuiComponent.drawString(st, font, text, minX - (int) Mth.lerp(pos, 0.0D, overflow), y, color);
+			GuiComponent.disableScissor();
+		} else {
+			GuiComponent.drawCenteredString(st, font, text, (minX + maxX) / 2, y, color);
 		}
 	}
 
 	private long getVeinSize() {
 		if (selected.recipe.isFinite() != ThreeState.NEVER) {
 			if (selected.recipe.isFinite() == ThreeState.DEFAULT && menu.isDefaultInfinite())return 0L;
-			double mul = (selected.recipe.getMaxAmount() - selected.recipe.getMinAmount()) * selected.size + selected.recipe.getMinAmount();
-			long am = Math.round(mul * menu.getFiniteBase());
-			return am;
+			// Recipes synced from the server are already multiplied by the finite vein base amount
+			long min = selected.recipe.getMinAmountClient();
+			long max = selected.recipe.getMaxAmountClient();
+			return Math.round((max - min) * (double) selected.size + min);
 		}
 		return 0L;
 	}
 
 	@Override
-	protected void renderLabels(GuiGraphics gr, int pMouseX, int pMouseY) {
-		gr.drawString(font, title, 75 - font.width(title) / 2, 16, 4210752, false);
-		gr.drawString(font, veinTypesTitle, 205 - font.width(veinTypesTitle) / 2, 16, 4210752, false);
+	protected void renderLabels(PoseStack gr, int pMouseX, int pMouseY) {
+		font.draw(gr, title, 75 - font.width(title) / 2, 16, 4210752);
+		font.draw(gr, veinTypesTitle, 205 - font.width(veinTypesTitle) / 2, 16, 4210752);
 	}
 
 	private static class Vein {
@@ -288,34 +345,42 @@ public class OreVeinAtlasScreen extends AbstractContainerScreen<OreVeinAtlasMenu
 		}
 	}
 
-	private class VeinTypeButton extends Button {
+	private static abstract class TooltipButton extends Button {
+		private Component tooltip;
+
+		private TooltipButton(int pX, int pY, int pWidth, int pHeight, Button.OnPress pOnPress) {
+			super(pX, pY, pWidth, pHeight, Component.empty(), pOnPress);
+		}
+
+		public void setTooltip(Component tooltip) {
+			this.tooltip = tooltip;
+		}
+	}
+
+	private class VeinTypeButton extends TooltipButton {
 		protected VeinRecipe recipe;
 
 		private VeinTypeButton(int pX, int pY, int pWidth, int pHeight) {
-			super(pX, pY, pWidth, pHeight, Component.empty(), NULL_PRESS, DEFAULT_NARRATION);
+			super(pX, pY, pWidth, pHeight, NULL_PRESS);
 		}
 
 		@Override
-		protected void renderWidget(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+		public void renderButton(PoseStack pPoseStack, int pMouseX, int pMouseY, float pPartialTick) {
 			Minecraft minecraft = Minecraft.getInstance();
-			pGuiGraphics.setColor(1.0F, 1.0F, 1.0F, this.alpha);
-			RenderSystem.enableBlend();
-			RenderSystem.enableDepthTest();
-			pGuiGraphics.blitNineSliced(BUTTON_LOCATION, this.getX(), this.getY(), this.getWidth(), this.getHeight(), 20, 4, 200, 20, 0, this.getBtnTextureY());
-			pGuiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+			renderButtonBackground(pPoseStack, this, this.alpha, this.getBtnTextureY());
 			int i = isHovered ? 0xFCFCA0 : 0xC0C0C0;
-			this.renderScrollingText(pGuiGraphics, minecraft.font, 20, i | Mth.ceil(this.alpha * 255.0F) << 24);
-			renderItem(pGuiGraphics);
+			this.renderScrollingText(pPoseStack, minecraft.font, 20, i | Mth.ceil(this.alpha * 255.0F) << 24);
+			renderItem(pPoseStack);
 		}
 
-		protected void renderItem(GuiGraphics pGuiGraphics) {
-			pGuiGraphics.renderItem(recipe.icon, getX() + 1, getY() + 1);
+		protected void renderItem(PoseStack pPoseStack) {
+			GuiGameElement.of(recipe.icon).at(x + 1, y + 1).render(pPoseStack);
 		}
 
-		protected void renderScrollingText(GuiGraphics pGuiGraphics, Font pFont, int pWidth, int pColor) {
-			int i = this.getX() + pWidth;
-			int j = this.getX() + this.getWidth();
-			renderScrollingString(pGuiGraphics, pFont, this.getMessage(), i, this.getY(), j, this.getY() + this.getHeight(), pColor);
+		protected void renderScrollingText(PoseStack pPoseStack, Font pFont, int pWidth, int pColor) {
+			int i = this.x + pWidth;
+			int j = this.x + this.getWidth();
+			OreVeinAtlasScreen.renderScrollingString(pPoseStack, pFont, this.getMessage(), i, this.y, j, this.y + this.getHeight(), pColor);
 		}
 
 		private int getBtnTextureY() {
@@ -329,7 +394,7 @@ public class OreVeinAtlasScreen extends AbstractContainerScreen<OreVeinAtlasMenu
 			return 46 + i * 20;
 		}
 
-		public Tooltip createTooltip() {
+		public Component createTooltip() {
 			return null;
 		}
 
@@ -342,21 +407,17 @@ public class OreVeinAtlasScreen extends AbstractContainerScreen<OreVeinAtlasMenu
 		}
 	}
 
-	private class ToggleHideButton extends Button {
+	private class ToggleHideButton extends TooltipButton {
 		private boolean hideMode;
 
 		private ToggleHideButton(int pX, int pY, Button.OnPress pOnPress) {
-			super(pX, pY, 16, 16, Component.empty(), pOnPress, DEFAULT_NARRATION);
+			super(pX, pY, 16, 16, pOnPress);
 		}
 
 		@Override
-		protected void renderWidget(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
-			pGuiGraphics.setColor(1.0F, 1.0F, 1.0F, this.alpha);
-			RenderSystem.enableBlend();
-			RenderSystem.enableDepthTest();
-			pGuiGraphics.blitNineSliced(BUTTON_LOCATION, this.getX(), this.getY(), this.getWidth(), this.getHeight(), 20, 4, 200, 20, 0, this.getBtnTextureY());
-			pGuiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-			pGuiGraphics.blit(hideMode ? HIDE : SHOW, this.getX(), this.getY(), 16, 16, 0, 0, 16, 16, 16, 16);
+		public void renderButton(PoseStack pPoseStack, int pMouseX, int pMouseY, float pPartialTick) {
+			renderButtonBackground(pPoseStack, this, this.alpha, this.getBtnTextureY());
+			drawTexture(pPoseStack, hideMode ? HIDE : SHOW, this.x, this.y, 16, 16, 0, 0, 16, 16, 16, 16);
 		}
 
 		private int getBtnTextureY() {
@@ -393,33 +454,33 @@ public class OreVeinAtlasScreen extends AbstractContainerScreen<OreVeinAtlasMenu
 	}
 
 	private class VeinTargetButton extends VeinTypeButton {
-		private Tooltip TT_TARGET;
-		private Tooltip TT_SWITCH_TARGET;
-		private Tooltip TT_SET_TARGET;
+		private Component TT_TARGET;
+		private Component TT_SWITCH_TARGET;
+		private Component TT_SET_TARGET;
 
 		private VeinTargetButton(int pX, int pY, int pWidth) {
 			super(pX, pY, pWidth, 10);
-			TT_TARGET = Tooltip.create(Component.translatable("tooltip.coe.atlas.target"));
-			TT_SWITCH_TARGET = Tooltip.create(Component.translatable("tooltip.coe.atlas.switch_target"));
-			TT_SET_TARGET = Tooltip.create(Component.translatable("tooltip.coe.atlas.set_target"));
+			TT_TARGET = Component.translatable("tooltip.coe.atlas.target");
+			TT_SWITCH_TARGET = Component.translatable("tooltip.coe.atlas.switch_target");
+			TT_SET_TARGET = Component.translatable("tooltip.coe.atlas.set_target");
 		}
 
 		@Override
-		protected void renderItem(GuiGraphics pGuiGraphics) {
-			pGuiGraphics.pose().pushPose();
-			pGuiGraphics.pose().translate(getX() + 1, getY() + 1, 0);
+		protected void renderItem(PoseStack pPoseStack) {
+			pPoseStack.pushPose();
+			pPoseStack.translate(x + 1, y + 1, 0);
 			float f = 0.5f;
-			pGuiGraphics.pose().scale(f, f, f);
-			pGuiGraphics.renderItem(recipe.icon, 0, 0);
-			pGuiGraphics.pose().popPose();
+			pPoseStack.scale(f, f, f);
+			GuiGameElement.of(recipe.icon).render(pPoseStack);
+			pPoseStack.popPose();
 
 			if (target != null && !target.isEmpty() && target.equals(recipe.id.toString())) {
-				pGuiGraphics.blit(TARGET, this.getX() + 10, this.getY() + 1, 8, 8, 0, 0, 16, 16, 16, 16);
+				drawTexture(pPoseStack, TARGET, this.x + 10, this.y + 1, 8, 8, 0, 0, 16, 16, 16, 16);
 			}
 		}
 
 		@Override
-		public Tooltip createTooltip() {
+		public Component createTooltip() {
 			if(target != null && !target.isEmpty()) {
 				if (target.equals(recipe.id.toString()))
 					return TT_TARGET;
@@ -441,27 +502,23 @@ public class OreVeinAtlasScreen extends AbstractContainerScreen<OreVeinAtlasMenu
 		}
 	}
 
-	private class VeinExcludeButton extends Button {
+	private class VeinExcludeButton extends TooltipButton {
 		private VeinRecipe data;
-		private Tooltip TT_EXCLUDE;
-		private Tooltip TT_INCLUDE;
+		private Component TT_EXCLUDE;
+		private Component TT_INCLUDE;
 
 		protected VeinExcludeButton(int pX, int pY) {
-			super(pX, pY, 10, 10, Component.empty(), NULL_PRESS, DEFAULT_NARRATION);
-			TT_EXCLUDE = Tooltip.create(Component.translatable("tooltip.coe.atlas.exclude"));
-			TT_INCLUDE = Tooltip.create(Component.translatable("tooltip.coe.atlas.include"));
+			super(pX, pY, 10, 10, NULL_PRESS);
+			TT_EXCLUDE = Component.translatable("tooltip.coe.atlas.exclude");
+			TT_INCLUDE = Component.translatable("tooltip.coe.atlas.include");
 		}
 
 		@Override
-		protected void renderWidget(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
-			pGuiGraphics.setColor(1.0F, 1.0F, 1.0F, this.alpha);
-			RenderSystem.enableBlend();
-			RenderSystem.enableDepthTest();
-			pGuiGraphics.blitNineSliced(BUTTON_LOCATION, this.getX(), this.getY(), this.getWidth(), this.getHeight(), 20, 4, 200, 20, 0, this.getBtnTextureY());
-			pGuiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+		public void renderButton(PoseStack pPoseStack, int pMouseX, int pMouseY, float pPartialTick) {
+			renderButtonBackground(pPoseStack, this, this.alpha, this.getBtnTextureY());
 
 			if (excluded.contains(data.id)) {
-				pGuiGraphics.blit(EXCLUDE, this.getX() + 1, this.getY() + 1, 8, 8, 0, 0, 16, 16, 16, 16);
+				drawTexture(pPoseStack, EXCLUDE, this.x + 1, this.y + 1, 8, 8, 0, 0, 16, 16, 16, 16);
 			}
 		}
 
@@ -485,7 +542,7 @@ public class OreVeinAtlasScreen extends AbstractContainerScreen<OreVeinAtlasMenu
 			}
 		}
 
-		public Tooltip createTooltip() {
+		public Component createTooltip() {
 			if(excluded.contains(data.id)) {
 				return TT_EXCLUDE;
 			} else {
