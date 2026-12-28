@@ -3,12 +3,21 @@ Extract resources using machines powered by Rotational Force
 
 Download: [CurseForge](https://www.curseforge.com/minecraft/mc-mods/create-ore-excavation), [Modrinth](https://modrinth.com/mod/create-ore-excavation)
 
+## Minecraft 1.19.2
+This branch is a backport of version 1.5.3 to Forge 1.19.2 and Create 0.5.1, made for the [Youngwilcy ModPack](https://github.com/Retried/Youngwilcy-ModPack). It is not an official release.  
+Download: [Releases](https://github.com/Retried/Create-Ore-Excavation/releases). Read the [changelog](CHANGELOG.md) before updating a world from 1.2.x.
+
+Only the `Forge` folder was ported, `Fabric` is still for 1.20.1.  
+Build it using Java 17: `cd Forge && ./gradlew build`
+
+To publish a new version, change `mod_version` in `Forge/gradle.properties`, add a section to `CHANGELOG.md` and push. GitHub Actions builds the mod and creates the release.
+
 ## CC: Tweaked
 The ore vein finder can be attached to a turtle and has one method:  
 `local useSuccess, veinFound, veinId, veinSize = finder.search()`
 
 ## KubeJS
-1.20:
+1.20 and this 1.19.2 backport:
 ```js
 
 ServerEvents.recipes(event => {
@@ -68,5 +77,5 @@ ServerEvents.recipes(event => {
 
 ```
 
-## 1.19.2 or older
+## Original 1.19.2 version (1.2.x) or older
 [https://github.com/tom5454/Create-Ore-Excavation/blob/1.19/README.md](https://github.com/tom5454/Create-Ore-Excavation/blob/1.19/README.md#kubejs)
