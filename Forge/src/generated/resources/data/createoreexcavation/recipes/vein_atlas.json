@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "group": "create",
+  "key": {
+    "a": {
+      "tag": "forge:gems/amethyst"
+    },
+    "b": {
+      "item": "minecraft:writable_book"
+    },
+    "c": {
+      "tag": "forge:chests"
+    },
+    "m": {
+      "item": "minecraft:map"
+    }
+  },
+  "pattern": [
+    "ca",
+    "mb"
+  ],
+  "result": {
+    "item": "createoreexcavation:vein_atlas"
+  }
+}

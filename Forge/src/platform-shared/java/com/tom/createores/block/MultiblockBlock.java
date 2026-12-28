@@ -38,6 +38,11 @@ public class MultiblockBlock extends Block implements MultiblockGhostPart, IBE<M
 	}
 
 	@Override
+	public PushReaction getPistonPushReaction(BlockState pState) {
+		return PushReaction.BLOCK;
+	}
+
+	@Override
 	public RenderShape getRenderShape(BlockState pState) {
 		return RenderShape.INVISIBLE;
 	}
@@ -89,11 +94,6 @@ public class MultiblockBlock extends Block implements MultiblockGhostPart, IBE<M
 	@Override
 	public Direction getParentDir(BlockState state) {
 		return state.getValue(FACING);
-	}
-
-	@Override
-	public PushReaction getPistonPushReaction(BlockState pState) {
-		return PushReaction.BLOCK;
 	}
 
 	@Override

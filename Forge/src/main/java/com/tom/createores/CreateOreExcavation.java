@@ -23,6 +23,7 @@ import net.minecraftforge.event.TagsUpdatedEvent;
 import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
@@ -41,10 +42,12 @@ import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.simibubi.create.infrastructure.config.AllConfigs;
 
 import com.tom.createores.client.ClientRegistration;
+import com.tom.createores.jm.JMEventListener;
+import com.tom.createores.network.NetworkHandler;
 import com.tom.createores.recipe.DrillingRecipe;
 import com.tom.createores.recipe.ExcavatingRecipe;
-import com.tom.createores.recipe.ExcavatingRecipe.Serializer.RecipeFactory;
 import com.tom.createores.recipe.ExtractorRecipe;
+import com.tom.createores.recipe.VeinRecipe;
 
 @Mod(CreateOreExcavation.MODID)
 public class CreateOreExcavation {
@@ -52,6 +55,7 @@ public class CreateOreExcavation {
 	public static final Logger LOGGER = LogUtils.getLogger();
 
 	private static CreateRegistrate registrate;
+	public static boolean journeyMap;
 
 	private static final DeferredRegister<MenuType<?>> MENU_TYPE = DeferredRegister.create(ForgeRegistries.MENU_TYPES, MODID);
 	private static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZER = DeferredRegister.create(ForgeRegistries.RECIPE_SERIALIZERS, MODID);
@@ -59,6 +63,7 @@ public class CreateOreExcavation {
 
 	public static final RecipeTypeGroup<DrillingRecipe> DRILLING_RECIPES = recipe("drilling", DrillingRecipe::new);
 	public static final RecipeTypeGroup<ExtractorRecipe> EXTRACTING_RECIPES = recipe("extracting", ExtractorRecipe::new);
+	public static final RecipeTypeGroup<VeinRecipe> VEIN_RECIPES = recipe("vein", VeinRecipe::new);
 
 	public static final CreativeModeTab MOD_TAB = new CreativeModeTab("createoreexcavation.tab") {
 
@@ -86,6 +91,8 @@ public class CreateOreExcavation {
 		ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, Config.serverSpec);
 		FMLJavaModLoadingContext.get().getModEventBus().register(ForgeConfig.class);
 
+		journeyMap = ModList.get().isLoaded("journeymap");
+
 		// Register ourselves for server and other game events we are interested in
 		MinecraftForge.EVENT_BUS.register(this);
 
@@ -97,10 +104,17 @@ public class CreateOreExcavation {
 		TYPE_REGISTER.register(bus);
 	}
 
-	private static <T extends ExcavatingRecipe> RecipeTypeGroup<T> recipe(String name, RecipeFactory<T> factory) {
+	private static <T extends ExcavatingRecipe> RecipeTypeGroup<T> recipe(String name, ExcavatingRecipe.RecipeFactory<T> factory) {
 		RecipeTypeGroup<T> rg = new RecipeTypeGroup<>(new ResourceLocation(MODID, name));
 		rg.recipeType = TYPE_REGISTER.register(name, () -> RecipeType.simple(new ResourceLocation(MODID, name)));
 		rg.serializer = RECIPE_SERIALIZER.register(name, () -> new ExcavatingRecipe.Serializer<>(rg, factory));
+		return rg;
+	}
+
+	private static <T extends VeinRecipe> RecipeTypeGroup<T> recipe(String name, VeinRecipe.RecipeFactory<T> factory) {
+		RecipeTypeGroup<T> rg = new RecipeTypeGroup<>(new ResourceLocation(MODID, name));
+		rg.recipeType = TYPE_REGISTER.register(name, () -> RecipeType.simple(new ResourceLocation(MODID, name)));
+		rg.serializer = RECIPE_SERIALIZER.register(name, () -> new VeinRecipe.Serializer<>(rg, factory));
 		return rg;
 	}
 
@@ -135,10 +149,13 @@ public class CreateOreExcavation {
 		Registration.postRegister();
 		BlockStressValues.registerProvider(MODID, AllConfigs.server().kinetics.stressValues);
 		COECommand.init();
+		NetworkHandler.init();
 	}
 
 	private void doClientStuff(final FMLClientSetupEvent event) {
 		event.enqueueWork(ClientRegistration::register);
+		if (journeyMap)
+			JMEventListener.register();
 	}
 
 	private void enqueueIMC(final InterModEnqueueEvent event) {
@@ -170,5 +187,9 @@ public class CreateOreExcavation {
 
 	public static CreateRegistrate registrate() {
 		return registrate;
+	}
+
+	public static boolean isModLoaded(String id) {
+		return ModList.get().isLoaded(id);
 	}
 }

@@ -11,6 +11,7 @@ public class KubeJSExcavation extends KubeJSPlugin {
 	public void registerRecipeSchemas(RegisterRecipeSchemasEvent event) {
 		event.register(CreateOreExcavation.DRILLING_RECIPES.getId(), DrillingRecipeJS.SCHEMA);
 		event.register(CreateOreExcavation.EXTRACTING_RECIPES.getId(), ExtractorRecipeJS.SCHEMA);
+		event.register(CreateOreExcavation.VEIN_RECIPES.getId(), VeinRecipeJS.SCHEMA);
 		CreateOreExcavation.LOGGER.info("Loaded KubeJS integration");
 	}
 

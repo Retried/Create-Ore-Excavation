@@ -43,7 +43,7 @@ Extract resources using machines powered by Rotational Force
     # Does this dependency have to exist - if not, ordering below must be specified
     mandatory=true #mandatory
     # The version range of the dependency
-    versionRange="[43.1,)" #mandatory
+    versionRange="[43.2,)" #mandatory
     # An ordering relationship for the dependency - BEFORE or AFTER required if the relationship is not mandatory
     ordering="NONE"
     # Side this dependency is applied on - BOTH, CLIENT or SERVER
@@ -51,7 +51,7 @@ Extract resources using machines powered by Rotational Force
 [[dependencies.createoreexcavation]]
     modId="create"
     mandatory=true
-    versionRange="[0.5.0.e,0.6.0)"
+    versionRange="[0.5.1,0.6.0)"
     ordering="NONE"
     side="BOTH"
 [[dependencies.createoreexcavation]]

@@ -9,6 +9,7 @@ import net.minecraftforge.fml.common.Mod;
 import com.simibubi.create.foundation.ponder.PonderLocalization;
 
 import com.tom.createores.CreateOreExcavation;
+import com.tom.createores.cc.TurtleUpgradeData;
 import com.tom.createores.client.ClientRegistration;
 
 @Mod.EventBusSubscriber(modid = CreateOreExcavation.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
@@ -18,6 +19,7 @@ public class DataGenerators {
 	public static void gatherData(GatherDataEvent event) {
 		DataGenerator generator = event.getGenerator();
 		generator.addProvider(event.includeServer(), new COERecipes(generator));
+		generator.addProvider(event.includeServer(), new TurtleUpgradeData(generator));
 		if(event.includeClient()) {
 			ClientRegistration.register();
 			PonderLocalization.provideRegistrateLang(CreateOreExcavation.registrate());
