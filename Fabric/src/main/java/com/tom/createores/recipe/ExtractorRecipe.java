@@ -9,7 +9,7 @@ import com.simibubi.create.foundation.fluid.FluidHelper;
 
 import com.google.gson.JsonObject;
 
-import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
+import io.github.fabricators_of_create.porting_lib.util.FluidStack;
 
 public class ExtractorRecipe extends ExcavatingRecipe {
 	public FluidStack output;
@@ -30,12 +30,12 @@ public class ExtractorRecipe extends ExcavatingRecipe {
 
 	@Override
 	protected void fromNetwork(FriendlyByteBuf buffer) {
-		output = FluidStack.readFromPacket(buffer);
+		output = FluidStack.fromBuffer(buffer);
 	}
 
 	@Override
 	protected void toNetwork(FriendlyByteBuf buffer) {
-		output.writeToPacket(buffer);
+		output.toBuffer(buffer);
 	}
 
 	public FluidStack getOutput() {

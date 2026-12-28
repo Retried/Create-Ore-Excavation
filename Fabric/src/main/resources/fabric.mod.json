@@ -33,16 +33,13 @@
 		],
 		"jei_mod_plugin": [
 			"com.tom.createores.jei.JEIHandler"
-		],
-		"journeymap": [
-			"com.tom.createores.jm.JMPlugin"
 		]
 	},
 	"mixins": [
 	],
 	"depends": {
 		"fabricloader": ">=0.14.14",
-		"minecraft": "~1.20.1",
+		"minecraft": "~1.19.2",
 		"java": ">=17",
 		"fabric-api": "*"
 	},

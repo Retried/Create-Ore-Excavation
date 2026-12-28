@@ -5,7 +5,9 @@
       "conditions": {
         "items": [
           {
-            "tag": "c:diamonds"
+            "items": [
+              "minecraft:ender_eye"
+            ]
           }
         ]
       },
@@ -13,7 +15,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "createoreexcavation:diamond_drill"
+        "recipe": "createoreexcavation:vein_finder"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -26,8 +28,7 @@
   ],
   "rewards": {
     "recipes": [
-      "createoreexcavation:diamond_drill"
+      "createoreexcavation:vein_finder"
     ]
-  },
-  "sends_telemetry_event": false
+  }
 }

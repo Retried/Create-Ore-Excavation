@@ -10,61 +10,61 @@ import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
-import com.tom.createores.CreateOreExcavation;
 import com.tom.createores.recipe.ExtractorRecipe;
 import com.tom.createores.util.IOBlockType;
 
-import io.github.fabricators_of_create.porting_lib.fluids.FluidStack;
 import io.github.fabricators_of_create.porting_lib.transfer.fluid.FluidTank;
+import io.github.fabricators_of_create.porting_lib.util.FluidStack;
 
-public class ExtractorBlockEntity extends ExcavatingBlockEntityImpl<ExtractorRecipe> {
-	private Tank fluidTankOut;
+public class ExtractorBlockEntity extends ExcavatingBlockEntity<ExtractorRecipe> {
+	private Tank fluidTank;
 
 	public ExtractorBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
-		fluidTankOut = new Tank();
+		fluidTank = new Tank();
 	}
 
 	@SuppressWarnings("unchecked")
 	@Override
 	public <T> Storage<T> getCaps(IOBlockType type) {
-		if(type == IOBlockType.FLUID_IN)return (Storage<T>) fluidTank;
-		if(type == IOBlockType.FLUID_OUT)return (Storage<T>) fluidTankOut;
+		if(type == IOBlockType.FLUID_OUT)return (Storage<T>) fluidTank;
 		return null;
 	}
 
 	@Override
+	protected boolean instanceofCheck(Object rec) {
+		return rec instanceof ExtractorRecipe;
+	}
+
+	@Override
 	protected boolean canExtract() {
-		return super.canExtract() && fluidTankOut.fillInternal(current.getOutput(), true) == current.getOutput().getAmount();
+		return fluidTank.fillInternal(current.getOutput(), true) == current.getOutput().getAmount();
 	}
 
 	@Override
 	protected void onFinished() {
-		fluidTankOut.fillInternal(current.getOutput(), false);
-		super.onFinished();
+		fluidTank.fillInternal(current.getOutput(), false);
 	}
 
 	@Override
 	protected void read(CompoundTag tag, boolean clientPacket) {
 		super.read(tag, clientPacket);
-		fluidTankOut.readFromNBT(tag.getCompound("tank"));
+		fluidTank.readFromNBT(tag.getCompound("tank"));
 	}
 
 	@Override
 	protected void write(CompoundTag tag, boolean clientPacket) {
 		super.write(tag, clientPacket);
-		tag.put("tank", fluidTankOut.writeToNBT(new CompoundTag()));
+		tag.put("tank", fluidTank.writeToNBT(new CompoundTag()));
 	}
 
 	@Override
 	public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
 		super.addToGoggleTooltip(tooltip, isPlayerSneaking);
-		tooltip.add(Component.literal(spacing).append(Component.translatable("info.coe.extractor.output")));
-		containedFluidTooltip(tooltip, isPlayerSneaking, fluidTankOut);
+		containedFluidTooltip(tooltip, isPlayerSneaking, fluidTank);
 		return true;
 	}
 
@@ -93,15 +93,5 @@ public class ExtractorBlockEntity extends ExcavatingBlockEntityImpl<ExtractorRec
 			}
 			return f;
 		}
-	}
-
-	@Override
-	protected RecipeType<ExtractorRecipe> getRecipeType() {
-		return CreateOreExcavation.EXTRACTING_RECIPES.getRecipeType();
-	}
-
-	@Override
-	protected String getTankInName() {
-		return "tankIn";
 	}
 }
